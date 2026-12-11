@@ -18,7 +18,7 @@
 
 #include "spotify/models/Scopes.hpp"
 #include "spotify/internal.hpp"
-
+#include "spotify/extensions/TokenStore.hpp"
 
 
 namespace Spotify {
@@ -26,7 +26,10 @@ namespace Spotify {
     class Auth {
         // Funcs
         public:
-        explicit Auth(const ClientCredentials& credentials);
+        explicit Auth(
+            const ClientCredentials& credentials,
+            std::shared_ptr<Extensions::TokenStore> token_store = nullptr
+        );
         ~Auth() = default;
 
         // OAuth2 Flow
@@ -61,6 +64,13 @@ namespace Spotify {
         /// @return false If the refresh token is empty, expired, revoked, or a network error occurred.
         bool begin(const std::string& refreshToken);
 
+        /// @brief Attempts a silent login using the configured TokenStore.
+        /// Loads cached tokens; if the access token is still valid, no network call is made.
+        /// If expired, uses the cached refresh token to fetch a fresh access token.
+        /// @return true if valid credentials are ready to use, false otherwise.
+        bool begin();
+
+
         // Getters
         /// Returns the current access token
         std::string getAccessToken();
@@ -71,12 +81,11 @@ namespace Spotify {
         private:
         AuthResponse buildAuthResponse(const std::string& json);
         [[nodiscard]] std::string encodeClientCredentials() const;
-        bool isTokenExpired() const;
-
 
         // Vars
         private:
         ClientCredentials m_credentials;
+        std::shared_ptr<Extensions::TokenStore> m_token_store;
         std::string m_redirectUri;
         AuthResponse m_authResponse;
         std::string m_refresh_token;

@@ -10,11 +10,20 @@
 
 namespace Spotify {
 
-    Auth::Auth(const ClientCredentials& keys) {
+    Auth::Auth(const ClientCredentials& keys, std::shared_ptr<Extensions::TokenStore> token_store)
+        : m_token_store(std::move(token_store))
+    {
         if (keys.client_id.empty() || keys.client_secret.empty()) {
             throw LogicException("ClientCredentials cannot be empty");
         }
         m_credentials = keys;
+
+        if (m_token_store) {
+            if (auto cached = m_token_store->load()) {
+                m_authResponse = *cached;
+                m_refresh_token = cached->refresh_token;
+            }
+        }
     }
 
     std::string Auth::createAuthoriseURL(
@@ -73,6 +82,21 @@ namespace Spotify {
         buildAuthResponse(result.body);
     }
 
+    bool Auth::begin() {
+        if (!m_token_store) return false;
+
+        auto cached = m_token_store->load();
+        if (!cached) return false;
+
+        m_authResponse = *cached;
+        m_refresh_token = cached->refresh_token;
+
+        if (!m_authResponse.isExpired()) return true;
+
+        return begin(m_refresh_token);
+    }
+
+
     bool Auth::begin(const std::string& refresh_token) {
         if (refresh_token.empty()) return false;
 
@@ -81,7 +105,6 @@ namespace Spotify {
         try {
             refreshAccessToken();
             return true;
-
         } catch (const Spotify::Exception& e) {
             std::cerr << "Could not validate refresh token" << std::endl;
             return false;
@@ -90,9 +113,7 @@ namespace Spotify {
 
     // Getters
     std::string Auth::getAccessToken() {
-        if (isTokenExpired()) {
-            refreshAccessToken();
-        }
+        if (m_authResponse.isExpired()) refreshAccessToken();
         return m_authResponse.access_token;
     }
 
@@ -124,6 +145,11 @@ namespace Spotify {
 
             response.response_code = HTTPStatus_Code::OK;
             m_authResponse = response;
+
+            if (m_token_store) {
+                m_token_store->save(m_authResponse);
+            }
+
             return response;
         } catch (const nlohmann::json::exception &e) {
             throw Spotify::ParseException("Failed to build AuthResponse: " + std::string(e.what()), json);
@@ -135,10 +161,6 @@ namespace Spotify {
         std::string client_creds = m_credentials.client_id + ":" +  m_credentials.client_secret;
         std::string encoded = base64_encode(client_creds);
         return encoded;
-    }
-
-    bool Auth::isTokenExpired() const {
-        return std::chrono::system_clock::now() >= m_authResponse.expire_time;
     }
 }
 
