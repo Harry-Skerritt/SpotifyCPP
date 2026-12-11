@@ -48,6 +48,11 @@ namespace Spotify {
         std::chrono::time_point<std::chrono::system_clock> expire_time;
         std::string refresh_token;
         HTTPStatus_Code response_code;
+
+        bool isExpired(std::chrono::seconds buffer = std::chrono::seconds(60)) const {
+            return access_token.empty() ||
+                   std::chrono::system_clock::now() >= (expire_time - buffer);
+        }
     };
 
 }

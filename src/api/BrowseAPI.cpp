@@ -26,9 +26,7 @@ namespace Spotify {
         const std::optional<std::string> &market,
         const std::optional<int> &limit,
         const std::optional<int> &offset,
-        const std::optional<std::string> &include_external) const
-    {
-
+        const std::optional<std::string> &include_external) const {
         std::string url = Endpoints::API_V1 + "/search?q=" + detail::urlEncode(q);
 
         std::string type_str = buildSearchTypeString(type);
@@ -46,16 +44,18 @@ namespace Spotify {
             url += "&offset=" + std::to_string(*offset);
         }
 
-        if (include_external)
+        if (include_external) {
             if (include_external == "audio") {
                 url += "&include_external=audio";
             }
             else {
                 throw LogicException("include_external can only be equal to 'audio'");
             }
+        }
+
+
 
         return fetchAndParse<SearchObject>(url);
-
 
     }
 

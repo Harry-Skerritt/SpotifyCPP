@@ -122,7 +122,66 @@ int main() {
 }
 ```
 
+## Using the Token Store
 
+
+
+The `TokenStore` can optionally be passed into the `Auth` object, to allow the returned codes to be stored,
+allowing for re-authentication on subsequent start-ups (as long as the tokens haven't gone stale) without the need to open the browser and reauthenticate.
+
+Whilst `TokenStore` is a virtual class which will need implementing by the end user (*See more on [`TokenStore`](/docs/Extensions/TokenStore.md)*), there is a `FileTokenStore` 
+which can be used for basic testing / use cases. 
+
+A more complete example can be found in [`examples/realworld/top_items_stored.cpp`](examples/realworld/top_items_stored.cpp)
+
+An brief example can be found below
+
+```c++
+#include <spotify/spotify.hpp>
+
+using namespace Spotify;
+
+int main() {
+    // Automatically search for and load the .env file
+    Tools::findAndLoadEnv();
+
+    const char* client_key = std::getenv("SPOTIFY_CLIENT_KEY");
+    const char* client_secret = std::getenv("SPOTIFY_CLIENT_SECRET");
+
+    if (!client_key || !client_secret) {
+        throw std::runtime_error("SPOTIFY_CLIENT_KEY or SECRET not found in environment.");
+    }
+    
+    // Create the token store
+    auto token_store = std::make_shared<Spotify::Extensions::FileTokenStore>(".spotify_token_cache");
+
+    try {
+        Auth auth({client_key, client_secret}, token_store);
+
+        // Try to use stored values - otherwise manually authenticate
+        if (!auth.begin()) {
+            auto url = auth.createAuthoriseURL(
+                "http://127.0.0.1:8888/callback",
+                { Scope::UserReadPlaybackState }
+            );
+
+            AuthServer::openBrowser(url);
+            std::string code = AuthServer::waitForCode("127.0.0.1", 8888);
+
+            auth.exchangeCode(code);
+        }
+        
+        // Fully authenticated client, ready to make API calls
+        Client client(auth);
+    }
+    catch (const Exception& e) {
+        std::cerr << "Authentication failed: " << e.what() << std::endl;
+        return 1;
+    }
+
+    return 0;
+}
+```
 
 ### Notes
 - Keep your Client ID and Secret private. **Do not** commit them publicly

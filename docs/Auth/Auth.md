@@ -30,13 +30,15 @@ The `Auth` class implements the standard OAuth 2.0 flow required by Spotify:
 
 ## Initialization
 
-### `Auth(const ClientCredentials& keys)`
+### `Auth(const ClientCredentials& keys, std::shared_ptr<Extensions::TokenStore> token_store = nullptr)`
 
 To begin, initialize the class with your **Client ID** and **Client Secret** found in the [Spotify Developer Dashboard](https://developer.spotify.com/dashboard).
+and optionally a [TokenStore](/docs/Extensions/TokenStore.md) object which can allow for continuous authentication without opening the browser
 
-| Parameter | Type | Description |
-| :--- | :--- | :--- |
-| `keys` | `const ClientCredentials&` | Struct containing `client_id` and `client_secret`. |
+| Parameter      | Type                                       | Description                                                |
+|:---------------|:-------------------------------------------|:-----------------------------------------------------------|
+| `keys`         | `const ClientCredentials&`                 | Struct containing `client_id` and `client_secret`.         |
+| `token_store`  | `std::shared_ptr<Extensions::TokenStore>`  | An optional object dictating how to store the auth values  |
 
 **Throws**
 - `Spotify::LogicException` if the provided keys are empty.

@@ -21,7 +21,15 @@ Built for developers who want a "no-nonsense" interface to Spotify without the o
 
 ---
 
-## Current Version: v0.9.6
+## Current Version: v0.10.0
+
+### v0.9.7 -> v0.10.0
+- Added the `TokenStore` abstract class
+- Added the `FileTokenStore` implementation
+
+### v0.9.6 -> v0.9.7
+- Updated Copyright date to 2026
+- Added `findAndLoadEnv` function to allow easier usage of .env files
 
 ### v0.9.5 -> v0.9.6
 - Updated the VisualAPI to include a vibrancy option

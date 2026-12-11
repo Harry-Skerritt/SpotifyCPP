@@ -709,4 +709,4 @@ FodyWeavers.xsd
 
 # End of https://www.toptal.com/developers/gitignore/api/clion,c++,jetbrains,visualstudio,visualstudiocode,macos,c
 
-.env
+examples/.env

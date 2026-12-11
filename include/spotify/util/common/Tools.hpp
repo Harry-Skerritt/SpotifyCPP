@@ -13,9 +13,18 @@
 
 namespace Spotify::Tools {
 
+    /// @breif Locates a .env within the project
+    /// @param filename The filename to search for
+    /// @param start_dir Where to start searching for it
+    std::string findEnv(const std::string& filename = ".env",
+        const std::filesystem::path& start_dir = std::filesystem::current_path());
+
     /// @brief Loads a .env file to be accessed within code
     /// @param filename The path to the .env file
     void loadEnv(const std::string& filename = ".env");
+
+    /// @brief Finds and loads the .env file to be used in the code
+    inline void findAndLoadEnv() { loadEnv(findEnv()); }
 
     /// @brief Checks is the input string is a valid ISO 3166 Country Code
     /// @param market A string containing a country code

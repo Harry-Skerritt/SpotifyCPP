@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(SpotifyCPP VERSION 0.9.6 LANGUAGES CXX)
+project(SpotifyCPP VERSION 0.10.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -35,6 +35,7 @@ add_library(SpotifyCPP STATIC
         src/api/TrackAPI.cpp
         src/api/UsersAPI.cpp
         src/extensions/VisualAPI.cpp
+        src/extensions/TokenStore.cpp
 )
 
 # Public includes: SpotifyCPP
