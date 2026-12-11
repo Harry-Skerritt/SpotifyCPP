@@ -14,12 +14,11 @@ namespace Spotify {
             try {
                 std::cout << "Starting " << Spotify::getLibraryName()
               << " v" << Spotify::getLibraryVersion() << std::endl;
-                std::cout << "Copyright (c) 2025 Harry Skerritt" << std::endl;
+                std::cout << "Copyright (c) " << COPYRIGHT_YEAR << " Harry Skerritt" << std::endl;
                 std::cout << "--------------------------------------------" << "\n" << std::endl;
 
                 // Load Env
-                std::string env_path = "/Volumes/Data/Code/C++/2025/SpotifyCPP/.env";
-                Tools::loadEnv(env_path);
+                Tools::findAndLoadEnv();
 
                 const char* client_key = std::getenv("SPOTIFY_CLIENT_KEY");
                 const char* client_secret = std::getenv("SPOTIFY_CLIENT_SECRET");

@@ -12,6 +12,54 @@
 namespace Spotify {
 
     // --- TOOLS ---
+    std::string Tools::findEnv(const std::string &filename, const std::filesystem::path &start_dir) {
+        namespace fs = std::filesystem;
+        std::error_code ec;
+
+        auto checkDirAndParents = [&](fs::path dir) -> std::optional<std::string> {
+            if (dir.empty()) return std::nullopt;
+            dir = fs::weakly_canonical(dir, ec);
+            if (ec) {
+                ec.clear();
+                return std::nullopt;
+            }
+
+            while (!dir.empty()) {
+                for (const auto& candidate : {
+                    dir / filename,
+                    dir / "examples" / filename,
+                    dir / "example" / filename
+                }) {
+                    if (fs::is_regular_file(candidate, ec)) {
+                        return candidate.string();
+                    }
+                    ec.clear();
+                }
+
+                if (!dir.has_parent_path() || dir == dir.parent_path()) {
+                    break;
+                }
+                dir = dir.parent_path();
+            }
+            return std::nullopt;
+        };
+
+        if (auto found = checkDirAndParents(start_dir)) {
+            return *found;
+        }
+
+        fs::path filePath(__FILE__);
+        if (filePath.is_relative()) {
+            filePath = fs::current_path() / filePath;
+        }
+        if (auto found = checkDirAndParents(filePath.parent_path())) {
+            return *found;
+        }
+
+        throw Spotify::Exception("Could not find environment file '" + filename + "'");
+    }
+
+
     void Tools::loadEnv(const std::string& filename) {
         std::ifstream file(filename);
         if (!file.is_open()) {

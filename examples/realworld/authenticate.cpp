@@ -9,10 +9,8 @@ using namespace Spotify;
 int main() {
 
     // Load Client Key and Secret from .env file
-    // Either replace the path below with a path to your .env or hardcode the values to client_key and client_secret
     // Note: Make sure to keep your keys safe!
-    std::string env_path = "/Volumes/Data/Code/C++/2025/SpotifyAPILib/.env";
-    Tools::loadEnv(env_path);
+    Tools::findAndLoadEnv();
 
     const char* client_key = std::getenv("SPOTIFY_CLIENT_KEY");
     const char* client_secret = std::getenv("SPOTIFY_CLIENT_SECRET");

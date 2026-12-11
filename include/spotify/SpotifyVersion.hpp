@@ -7,6 +7,8 @@
 
 #include <string>
 
+#define COPYRIGHT_YEAR "2026"
+
 #define SPOTIFY_LIB_NAME "SpotifyAPILib"
 #define SPOTIFY_VERSION_MAJOR 0
 #define SPOTIFY_VERSION_MINOR 9
