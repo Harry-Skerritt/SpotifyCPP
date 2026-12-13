@@ -76,7 +76,7 @@ namespace Spotify {
         headers["Authorization"] = "Basic " + encodeClientCredentials();
 
 
-        auto result = HTTP::post(Endpoints::TOKEN, "", body, headers);
+        auto result = HTTP::post(Endpoints::TOKEN, "", body, headers, true);
         ErrorHandler::verifyResponse(result);
 
         buildAuthResponse(result.body);

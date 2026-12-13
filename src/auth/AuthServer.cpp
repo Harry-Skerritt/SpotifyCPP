@@ -11,7 +11,7 @@
 namespace Spotify {
     void AuthServer::openBrowser(const std::string &url) {
 #if defined(_WIN32)
-        std::string command = "start " + url;
+        std::string command = "start \"\" \"" + url + "\"";
 #elif defined(__APPLE__)
         std::string command = "open \"" + url + "\"";
 #else

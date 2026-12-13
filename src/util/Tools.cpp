@@ -2,6 +2,7 @@
 // Created by Harry Skerritt on 20/12/2025.
 //
 #include <algorithm>
+#include <filesystem>
 
 #include "../../include/spotify/util/common/Tools.hpp"
 #include "spotify/core/Errors.hpp"
@@ -74,8 +75,11 @@ namespace Spotify {
 
             std::string key = line.substr(0, pos);
             std::string value = line.substr(pos + 1);
-
+#ifdef _WIN32
+            _putenv_s(key.c_str(), value.c_str());
+#else
             setenv(key.c_str(), value.c_str(), 1); // overwrite if exists
+#endif
         }
     }
 
