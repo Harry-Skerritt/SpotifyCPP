@@ -21,7 +21,10 @@ Built for developers who want a "no-nonsense" interface to Spotify without the o
 
 ---
 
-## Current Version: v0.10.0
+## Current Version: v0.10.1
+
+### v0.10.0. -> v0.10.1
+- Fixed bug when using refresh token to re-authenticate
 
 ### v0.9.7 -> v0.10.0
 - Added the `TokenStore` abstract class
