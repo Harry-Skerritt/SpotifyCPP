@@ -14,8 +14,7 @@ int main() {
     try {
 
         // Getting client values from .env
-        std::string env_path = "/Volumes/Data/Code/C++/2025/SpotifyAPILib/.env";
-        Spotify::Tools::loadEnv(env_path);
+        Spotify::Tools::findAndLoadEnv();
 
         const char* client_key = std::getenv("SPOTIFY_CLIENT_KEY");
         const char* client_secret = std::getenv("SPOTIFY_CLIENT_SECRET");
